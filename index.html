@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ROOFER — Каменск-Уральский</title>
+<style>
+:root{--glass:rgba(9,15,20,.78);--line:rgba(255,255,255,.2);--lime:#b8ff65;--muted:#aab5bd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#loading{position:fixed;inset:0;z-index:20;background:linear-gradient(145deg,#101820,#263b42);display:grid;place-items:center;text-align:center;padding:25px}
+.loadbox{width:min(440px,92vw)}.logo{font-size:clamp(34px,9vw,64px);font-weight:1000;letter-spacing:-3px}.logo span{color:var(--lime)}.bar{height:8px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:22px 0}.bar i{display:block;width:0;height:100%;background:var(--lime);transition:width .25s}.small{color:#bdc8ce;font-size:13px;line-height:1.5}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:16px;padding:9px 12px;box-shadow:0 8px 25px #0005;font-size:12px}
+#minimap{width:116px;height:116px;border-radius:16px;border:1px solid #ffffff70;background:#172328e8;overflow:hidden;pointer-events:auto;position:relative}
+#mini{width:100%;height:100%}#miniLabel{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9px;text-shadow:0 1px 3px #000}
+#stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.stat b{color:var(--lime)}
+#rightBtns{position:absolute;right:14px;top:145px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+.round{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff55;background:#101a20d9;color:white;font-size:19px;backdrop-filter:blur(12px);box-shadow:0 4px 16px #0006}
+#bottom{position:absolute;left:12px;right:12px;bottom:max(15px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#hint{max-width:48%;font-size:12px;color:#e8f0f3;text-shadow:0 2px 4px #000;background:#07101599;padding:8px 10px;border-radius:12px}
+#controls{display:flex;align-items:end;gap:14px;pointer-events:auto}
+#stick{width:116px;height:116px;border-radius:50%;border:1px solid #ffffff55;background:#0a141b88;position:relative;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#e8f5e8cc;left:34px;top:34px;box-shadow:0 4px 15px #0008}
+.actions{display:grid;grid-template-columns:repeat(2,52px);gap:8px}.action{width:52px;height:52px;border-radius:17px;border:1px solid #ffffff55;background:#101a20d9;color:#fff;font-size:11px;font-weight:700}
+#modal{position:fixed;inset:0;z-index:10;background:#020609b8;backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
+.panel{width:min(520px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#1d2b31,#0c1419);border:1px solid #ffffff2a;border-radius:24px;padding:20px;box-shadow:0 20px 70px #000b}
+.panelHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel h2{margin:0;font-size:23px}.close{border:0;background:#ffffff18;color:white;border-radius:12px;padding:9px 13px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:#ffffff0b;border:1px solid #ffffff20;border-radius:16px;padding:13px;min-height:84px}.tile strong{display:block;margin-bottom:5px}.tile small{color:var(--muted)}
+.btn{background:var(--lime);color:#14200c;border:0;border-radius:13px;padding:11px 14px;font-weight:900;margin-top:10px}
+.row{display:flex;gap:9px;align-items:center;justify-content:space-between;margin:9px 0}.muted{color:var(--muted);font-size:13px;line-height:1.45}
+#bigmap{width:100%;height:auto;border-radius:14px;background:#273c37;border:1px solid #ffffff25;touch-action:manipulation}
+#phoneFrame{background:#080b0d;border:7px solid #3c4448;border-radius:28px;padding:14px;max-width:320px;margin:auto;min-height:420px}
+#phoneScreen{background:linear-gradient(150deg,#263f42,#101b21);border-radius:17px;padding:15px;min-height:380px}
+.app{padding:15px;border-radius:14px;background:#ffffff12;margin:10px 0;border:1px solid #ffffff25}
+#toast{position:fixed;z-index:30;top:25%;left:50%;transform:translateX(-50%);background:#101a20eF;border:1px solid #ffffff44;padding:12px 17px;border-radius:13px;display:none;pointer-events:none}
+@media(max-width:600px){#stats .stat:nth-child(3){display:none}#minimap{width:96px;height:96px}#rightBtns{top:120px}.round{width:43px;height:43px}#stick{width:104px;height:104px}#knob{left:28px;top:28px}.actions{grid-template-columns:repeat(2,48px)}.action{width:48px;height:48px}#hint{max-width:42%;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading"><div class="loadbox"><div class="logo">ROOFER<span>.</span></div><div style="font-size:15px;margin-top:6px">КАМЕНСК-УРАЛЬСКИЙ · OPEN WORLD</div><div class="bar"><i id="progress"></i></div><div id="loadText">Подготавливаем игровой мир…</div><p class="small">Загружаются исходные 3D-модели районов. Не закрывайте страницу.</p></div></div>
+<div id="hud">
+ <div id="top">
+  <div id="minimap" title="Открыть карту"><canvas id="mini" width="232" height="232"></canvas><div id="miniLabel">КАРТА · НАЖМИ</div></div>
+  <div id="stats"><div class="pill stat">₽ <b id="money">2 500</b></div><div class="pill stat">Диск <b id="disc">100%</b></div><div class="pill stat">Режим <b id="mode">ПЕШКОМ</b></div></div>
+ </div>
+ <div id="rightBtns">
+  <button class="round" id="phoneBtn" title="Телефон">▣</button>
+  <button class="round" id="toolsBtn" title="Инструменты">⚒</button>
+  <button class="round" id="mapBtn" title="Карта">⌖</button>
+  <button class="round" id="rideBtn" title="Транспорт">🛴</button>
+ </div>
+ <div id="bottom">
+  <div id="hint">Исследуй район. Подходи к отмеченным точкам.</div>
+  <div id="controls"><div id="stick"><div id="knob"></div></div><div class="actions"><button class="action" id="jumpBtn">ПРЫЖОК</button><button class="action" id="useBtn">ДЕЙСТВИЕ</button><button class="action" id="lookBtn">ОБЗОР</button><button class="action" id="rideBtn2">ТРАНСПОРТ</button></div></div>
+ </div>
+</div>
+<div id="modal"><div class="panel"><div class="panelHead"><h2 id="modalTitle">Меню</h2><button class="close" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+<div id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7c3);scene.fog=new THREE.Fog(0x9bb7c3,450,1900);
+const camera=new THREE.PerspectiveCamera(73,innerWidth/innerHeight,.1,5000);
+camera.position.set(0,2,8);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x59604b,2.1));
+const sun=new THREE.DirectionalLight(0xffe4bd,2.2);sun.position.set(-350,550,180);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-1200;sun.shadow.camera.right=1200;sun.shadow.camera.top=1200;sun.shadow.camera.bottom=-1200;scene.add(sun);
+const clock=new THREE.Clock();const loader=new GLTFLoader();
+const mapGroup=new THREE.Group();scene.add(mapGroup);
+let loaded=0;const files=[['Южный район','assets/south.glb'],['Алюминиевая','assets/aluminium.glb'],['УАЗ','assets/uaz.glb']];
+function progress(t){$('progress').style.width=t+'%';}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',2300)}
+function loadModel(file){return new Promise((resolve,reject)=>loader.load(file,g=>{const obj=g.scene;obj.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.DoubleSide;}}});mapGroup.add(obj);resolve(obj)},xhr=>{if(xhr.total)progress(Math.min(90,Math.round((loaded+xhr.loaded/xhr.total)/files.length*90)))},reject));}
+try{
+ for(let i=0;i<files.length;i++){ $('loadText').textContent='Загружаем: '+files[i][0]; await loadModel(files[i][1]);loaded++;progress(loaded/files.length*90);}
+}catch(e){console.error(e);$('loadText').textContent='Не удалось загрузить модель. Проверьте папку assets и откройте через локальный сервер.';throw e;}
+progress(100);$('loadText').textContent='Мир готов';setTimeout(()=>$('loading').style.display='none',500);
+
+// Player and controls. Models remain in their authored coordinates; the starting point is a neutral exploration spawn.
+const player={pos:new THREE.Vector3(0,4,0),yaw:Math.PI, pitch:0, speed:18, onGround:true, ride:null};
+const body=new THREE.Group();scene.add(body);
+const avatar=new THREE.Mesh(new THREE.CapsuleGeometry(.34,1.05,4,8),new THREE.MeshStandardMaterial({color:0x273b42,roughness:.8}));avatar.position.y=.95;body.add(avatar);body.visible=false;
+const ray=new THREE.Raycaster();
+const groundPlane=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshBasicMaterial({visible:false}));groundPlane.rotation.x=-Math.PI/2;groundPlane.position.y=-30;scene.add(groundPlane);
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='Space')jump();if(e.code==='KeyM')openMap();if(e.code==='KeyF')toggleRide();});
+addEventListener('keyup',e=>keys[e.code]=false);
+let joy={x:0,y:0},dragLook=false,lastX=0,lastY=0;
+const stick=$('stick'),knob=$('knob');
+function joyMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}joy.x=dx/max;joy.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`;}
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joyMove(e)});
+stick.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});
+function joyEnd(){joy={x:0,y:0};knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragLook=true;lastX=e.clientX;lastY=e.clientY}});
+addEventListener('pointerup',()=>dragLook=false);
+addEventListener('pointermove',e=>{if(dragLook){player.yaw-=(e.clientX-lastX)*.004;player.pitch=Math.max(-1.1,Math.min(1.1,player.pitch-(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+let touchLook=null;
+$('lookBtn').addEventListener('pointerdown',e=>{touchLook={x:e.clientX,y:e.clientY};$('lookBtn').setPointerCapture(e.pointerId)});
+$('lookBtn').addEventListener('pointermove',e=>{if(touchLook){player.yaw-=(e.clientX-touchLook.x)*.012;player.pitch=Math.max(-1,Math.min(1,player.pitch-(e.clientY-touchLook.y)*.009));touchLook={x:e.clientX,y:e.clientY}}});
+$('lookBtn').addEventListener('pointerup',()=>touchLook=null);
+function jump(){if(player.onGround){player.pos.y+=1.2;player.onGround=false;setTimeout(()=>{player.pos.y=Math.max(2,player.pos.y-1.2);player.onGround=true},450)}}
+$('jumpBtn').onclick=jump;$('useBtn').onclick=interact;$('rideBtn').onclick=$('rideBtn2').onclick=toggleRide;
+
+// Simple map markers and navigation
+const markers=[{name:'Стартовый двор',x:0,z:0,type:'start'},{name:'Пункт выдачи Ozon',x:210,z:120,type:'pickup'},{name:'Магазин инструментов',x:-260,z:190,type:'shop'},{name:'Точка обзора',x:330,z:-280,type:'view'}];
+let target=null;
+function nearestMarker(){return markers.reduce((a,b)=>{let da=Math.hypot(player.pos.x-a.x,player.pos.z-a.z),db=Math.hypot(player.pos.x-b.x,player.pos.z-b.z);return db<da?b:a})}
+function drawMap(c,large=false){const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#324a43';ctx.fillRect(0,0,w,h);
+ // subdued satellite-like map texture, illustrative until a real satellite raster is supplied
+ for(let i=0;i<120;i++){let x=(i*83%w),y=(i*137%h);ctx.fillStyle=i%3?'#71806a55':'#a2a08333';ctx.fillRect(x,y,12+(i%5)*7,7+(i%4)*5)}
+ ctx.strokeStyle='#c2b9a1';ctx.lineWidth=large?8:5;for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(i*w/7,0);ctx.lineTo((i*w/7+80)%w,h);ctx.stroke()}
+ ctx.strokeStyle='#6b8584';ctx.lineWidth=large?13:8;ctx.beginPath();ctx.moveTo(w*.1,h*.7);ctx.quadraticCurveTo(w*.5,h*.45,w*.95,h*.6);ctx.stroke();
+ const scale=large?.12:.35, cx=w/2-player.pos.x*scale,cz=h/2-player.pos.z*scale;
+ for(const m of markers){let x=cx+m.x*scale,y=cz+m.z*scale;ctx.fillStyle=m===target?'#b8ff65':'#f4f4e8';ctx.beginPath();ctx.arc(x,y,large?7:5,0,Math.PI*2);ctx.fill()}
+ ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-player.yaw);ctx.fillStyle='#ff5a47';ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,10);ctx.lineTo(0,6);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.restore();
+}
+function openMap(){showModal('Карта Каменска',`<canvas id="bigmap" width="900" height="700"></canvas><p class="muted">Нажми на карту, чтобы поставить метку. Схема ориентировочная; спутниковый снимок можно подключить отдельным геофайлом.</p><div class="row"><span>Цель: <b id="targetName">${target?target.name:'не выбрана'}</b></span><button class="btn" id="clearTarget">Сбросить</button></div>`);const c=$('bigmap');drawMap(c,true);c.onclick=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,z=(e.clientY-r.top)/r.height*c.height;target={name:'Метка маршрута',x:player.pos.x+(x-c.width/2)/.12,z:player.pos.z+(z-c.height/2)/.12};$('targetName').textContent=target.name;toast('Метка установлена')};$('clearTarget').onclick=()=>{target=null;$('targetName').textContent='не выбрана';drawMap(c,true)};}
+$('minimap').onclick=$('mapBtn').onclick=openMap;
+
+// Modal / phone / inventory
+function showModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').style.display='flex'}
+function closeModal(){$('modal').style.display='none'}$('closeModal').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+let money=2500,disc=100,inventory=['Руки'],selected='Руки',ownedRide=false;
+function phone(){showModal('Телефон',`<div id="phoneFrame"><div id="phoneScreen"><div style="text-align:center;font-size:12px;color:#b8ff65">ROOFER MOBILE</div><h2 style="text-align:center">19:05</h2><div class="app" id="cameraApp"><strong>📷 Камера</strong><small>Фронтальная камера устройства</small></div><div class="app" id="ozonApp"><strong>🟣 Ozon</strong><small>Инструменты и расходники · доставка в ПВЗ</small></div><div class="app"><strong>🗺 Навигатор</strong><small>Маршрут к выбранной метке</small></div></div></div>`);$('cameraApp').onclick=async()=>{showModal('Камера',`<video id="selfie" autoplay playsinline style="width:100%;border-radius:15px;background:#000"></video><p class="muted">Камера доступна только после разрешения браузера.</p>`);try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('selfie').srcObject=stream;$('selfie').onloadedmetadata=()=>{};window.cameraStream=stream}catch(e){toast('Браузер не разрешил доступ к камере')}};$('ozonApp').onclick=store;}
+$('phoneBtn').onclick=phone;
+const products=[['Аккумуляторная болгарка',1450],['Диски для болгарки ×5',280],['Разводной ключ',390],['Болторез',850]];
+function store(){showModal('Ozon · игровой магазин',`<p class="muted">Покупки — игровая симуляция. Заказ можно забрать в отмеченном ПВЗ.</p><div class="grid">${products.map((p,i)=>`<div class="tile"><strong>${p[0]}</strong><small>${p[1]} ₽</small><br><button class="btn" data-buy="${i}">Заказать</button></div>`).join('')}</div><div class="row"><span>Деньги: <b>${money} ₽</b></span><span>ПВЗ: Южный</span></div>`);document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(+b.dataset.buy))}
+function buy(i){let p=products[i];if(money<p[1])return toast('Не хватает денег');money-=p[1];if(i===1)disc=100;else if(!inventory.includes(p[0]))inventory.push(p[0]);updateHud();toast('Заказ оформлен. Забери в ПВЗ');store()}
+$('toolsBtn').onclick=tools;
+function tools(){showModal('Круговой выбор · инструменты',`<p class="muted">Выбери экипировку. Инструменты здесь — игровые предметы; вскрытие дверей и повреждение объектов не моделируются.</p><div class="grid">${['Руки','Болторез','Разводной ключ','Болгарка'].map((t,i)=>`<div class="tile"><strong>${['✋','✂️','🔧','⚙️'][i]} ${t}</strong><small>${selected===t?'Выбрано':'Экипировка'}</small><br><button class="btn" data-tool="${t}">Выбрать</button></div>`).join('')}</div><p class="muted">Износ диска: ${disc}%</p>`);document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{let t=b.dataset.tool;if(t!=='Руки'&&!inventory.includes(t)&&!(t==='Болгарка'&&inventory.includes('Аккумуляторная болгарка')))return toast('Сначала закажи предмет в Ozon');selected=t;closeModal();toast('Экипировано: '+t)})}
+function interact(){const m=nearestMarker();const d=Math.hypot(player.pos.x-m.x,player.pos.z-m.z);if(d<55){if(m.type==='pickup'){toast('ПВЗ: заказ получен');}else if(m.type==='shop')store();else toast('Точка обзора. Осмотрись вокруг.')}else toast('Рядом нет интерактивных объектов')}
+function toggleRide(){player.ride=player.ride?null:'Электросамокат';$('mode').textContent=player.ride?'САМОКАТ':'ПЕШКОМ';toast(player.ride?'Транспорт: электросамокат':'Ты вышел из транспорта')}
+function updateHud(){$('money').textContent=money.toLocaleString('ru-RU');$('disc').textContent=disc+'%'}
+updateHud();
+
+// Save progress locally
+const saveKey='roofer_kamensk_save_v1';
+function save(){localStorage.setItem(saveKey,JSON.stringify({x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,money,disc,inventory,selected,ownedRide,target}));}
+try{const s=JSON.parse(localStorage.getItem(saveKey)||'null');if(s){player.pos.set(s.x||0,s.y||4,s.z||0);player.yaw=s.yaw??Math.PI;money=s.money??money;disc=s.disc??disc;inventory=s.inventory||inventory;selected=s.selected||selected;ownedRide=!!s.ownedRide;target=s.target||null;updateHud();toast('Сохранение загружено')}}catch(e){}
+setInterval(save,4000);addEventListener('beforeunload',save);
+
+// Animate movement / camera
+const forward=new THREE.Vector3(),right=new THREE.Vector3(),move=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04);
+ let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
+ let s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;
+ forward.set(-Math.sin(player.yaw),0,-Math.cos(player.yaw));right.set(Math.cos(player.yaw),0,-Math.sin(player.yaw));
+ move.copy(forward).multiplyScalar(f).addScaledVector(right,s);if(move.lengthSq()>1)move.normalize();
+ const speed=player.ride?31:player.speed;player.pos.addScaledVector(move,speed*dt);
+ if(target){const to=new THREE.Vector3(target.x-player.pos.x,0,target.z-player.pos.z);if(to.length()>8){player.yaw=Math.atan2(-to.x,-to.z)}}
+ body.position.copy(player.pos);body.rotation.y=player.yaw;
+ camera.position.set(player.pos.x,player.pos.y+1.15,player.pos.z);
+ camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+ drawMap($('mini'));
+ if(target){$('hint').textContent='Метка: '+Math.round(Math.hypot(target.x-player.pos.x,target.z-player.pos.z))+' м · направление обновляется'}else{$('hint').textContent='WASD / джойстик — движение · свайп справа — обзор · E — действие'}
+ renderer.render(scene,camera);
+}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
