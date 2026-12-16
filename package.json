@@ -1,12 +1,28 @@
 {
-  "name": "roofer-kamensk",
+  "name": "roofer",
   "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "@capacitor/core": "^9.0.0",
-    "@capacitor/ios": "^9.0.0"
+  "description": "ROOFER Kamensk",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.0.0"
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.roofer.kamensk",
+    "productName": "ROOFER",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
   }
 }
